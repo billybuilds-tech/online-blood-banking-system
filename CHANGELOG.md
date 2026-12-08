@@ -1,71 +1,79 @@
 # Changelog
 
-## 2026-10-29 — Online Hosting
+## 2026-12-08: Plainer documentation
 
-- Serve the built frontend from the API when `SERVE_CLIENT=1`, with long caching for hashed
-  assets, `no-cache` for pages and the service worker, and app routes outside `/api`.
+- Rewrote the README, this changelog and the security notes in plainer words. No code changed.
+
+Validation: lint, build and the 38 unit checks passed.
+
+## 2026-10-29: Online hosting
+
+- Serve the built frontend from the API when `SERVE_CLIENT=1`. Hashed assets get long caching, pages
+  and the service worker get `no-cache`, and app routes outside `/api` are served too.
 - Connect to hosted MySQL over verified TLS with `DB_SSL_CA`.
 - Keep `NOW()` and `TIMESTAMP` values in Tanzanian time with `DB_TIME_ZONE` on UTC servers.
-- Give hosted connections the XAMPP SQL mode with `DB_SQL_MODE`, since Aiven defaults to ANSI
+- Give hosted connections the XAMPP SQL mode with `DB_SQL_MODE`, because Aiven defaults to ANSI
   modes (`ANSI_QUOTES`, `PIPES_AS_CONCAT`, `ONLY_FULL_GROUP_BY`).
-- Add a Render Blueprint (`render.yaml`) that creates tables and runs migrations on each start.
+- Add a Render Blueprint (`render.yaml`) that creates the tables and runs migrations on each start.
 
-Validation: lint, build and the 38 unit checks passed. A production-mode run (Secure cookies,
-CSP, `SERVE_CLIENT=1`) against a disposable copy of the local database served the home page and
-the manager, blood bank, donor and recipient dashboards in Edge with no page errors or blocked
-resources. The copy kept every row count and stock total, and the disposable database was dropped.
-All 72 API checks also passed against Aiven MySQL 8.4 with `DB_TIME_ZONE` and `DB_SQL_MODE` set.
+Validation: lint, build and the 38 unit checks passed. I ran the system in production mode (Secure
+cookies, CSP, `SERVE_CLIENT=1`) against a throwaway copy of the local database. In Edge it served the
+home page and the manager, blood bank, donor and recipient dashboards with no page errors or blocked
+resources. The copy kept every row count and stock total, and I dropped it afterwards. All 72 API
+checks also passed against Aiven MySQL 8.4 with `DB_TIME_ZONE` and `DB_SQL_MODE` set.
 
-## 2026-10-10 — Security Recommendations and Snyk Findings
+## 2026-10-10: Security recommendations and Snyk findings
 
-- Resolve all 41 Snyk code findings without ignoring them or excluding application source.
-- Upgrade vulnerable PDF dependencies and use patched mail/rate-limit libraries.
+- Fix all 41 Snyk code findings, without ignoring any or excluding application source.
+- Upgrade the vulnerable PDF dependencies and use patched mail and rate-limit libraries.
 - Move browser sessions to HttpOnly cookies with signed-cookie CSRF protection.
-- Add server logout, session-version revocation, strict JWT algorithms/claims and stream expiry.
-- Add authentication rate limits, security headers and no-store private API responses.
-- Enforce bcrypt byte limits and stronger manager passwords; remove public password fallbacks.
-- Generate private demo/test credentials and refuse production demo seeding.
-- Validate notification IDs, safely serialize events and protect certificate/card downloads.
-- Reject malformed input types and encode validated phone links while retaining valid local formats.
-- Remove confidential email/reset-link logging and require production SMTP TLS.
-- Add isolated API/load/browser test environments and safe Windows setup with locked dependencies.
-- Upgrade the local session schema and rotate 44 published demo passwords; preserve the custom
+- Add server logout, session-version revocation, strict JWT algorithms and claims, and stream expiry.
+- Add rate limits on authentication, security headers and no-store private API responses.
+- Enforce bcrypt's byte limit and stronger manager passwords, and remove public password fallbacks.
+- Generate private demo and test credentials, and refuse demo seeding in production.
+- Validate notification IDs, serialize events safely and protect certificate and card downloads.
+- Reject malformed input types, and encode validated phone links while still accepting valid local
+  formats.
+- Stop logging confidential email contents and reset links, and require SMTP TLS in production.
+- Add isolated API, load and browser test environments, and a safe Windows setup with locked
+  dependencies.
+- Upgrade the local session schema and replace 44 published demo passwords, keeping the custom
   manager password, all record counts and stock totals.
-- Document configuration changes and validation in [SECURITY.md](docs/SECURITY.md).
+- Document the configuration changes and checks in [SECURITY.md](docs/SECURITY.md).
 
-Validation: Snyk Code reported zero findings and zero ignores; both Snyk dependency scans
-and npm audits were clean. All 38 unit checks, 72 API checks and 10 browser checks passed,
-as did lint/build. The 400-request load check had zero failures. Tests used disposable
-databases and never sent live email. Snyk Secrets remains disabled (HTTP 403).
+Validation: Snyk Code reported zero findings and zero ignores. Both Snyk dependency scans and the npm
+audits were clean. All 38 unit checks, 72 API checks and 10 browser checks passed, and so did lint
+and build. The 400-request load check had zero failures. The tests used throwaway databases and never
+sent real email. Snyk Secrets is still disabled (HTTP 403).
 
 ## 2026-10-08
 
-### Project Documentation
+### Project documentation
 
-- Added the maintainer's GitHub profile to the README.
-- Recorded documentation and commit attribution preferences for future updates.
+- Added my GitHub profile to the README.
+- Wrote down how documentation and commit attribution should be handled in future updates.
 
-### Tanzanian Mobile Number Validation
+### Tanzanian mobile number validation
 
-Registration and profile forms previously accepted invalid numbers such as `00000000`.
-Doctor phone checks allowed arbitrary country codes, and courier phone numbers were not
-validated. These fields now use the same rules in React and the Express API.
+Registration and profile forms used to accept invalid numbers such as `00000000`. The doctor phone
+check allowed any country code, and courier phone numbers were not checked at all. All these fields
+now use the same rules in React and in the Express API.
 
-- Accept local mobile numbers with exactly 10 digits starting with `06` or `07`.
-- Accept international equivalents starting with `+2556` or `+2557`.
-- Allow spaces and hyphens, and save accepted numbers in canonical `+255` format.
-- Reject invalid prefixes, country codes, lengths and non-string values before saving.
-- Show validation messages in English or Swahili.
-- Keep existing records intact; normalization applies to new registrations and updates.
+- Accept local mobile numbers of exactly 10 digits that start with `06` or `07`.
+- Accept the international forms that start with `+2556` or `+2557`.
+- Allow spaces and hyphens, and save accepted numbers in the standard `+255` format.
+- Reject wrong prefixes, country codes, lengths and non-string values before saving.
+- Show the validation messages in English or Swahili.
+- Leave existing records as they are. The new format applies to new registrations and updates.
 
-Examples: `0612345678` becomes `+255612345678`, and `0712 345 678` becomes
-`+255712345678`. This validates the format; it does not verify phone ownership.
+For example, `0612345678` becomes `+255612345678`, and `0712 345 678` becomes `+255712345678`. This
+checks the format only. It can't tell whether the number belongs to the person.
 
 ### Validation
 
-- 28 unit tests passed, including accepted formats and malformed inputs.
-- 64 API tests passed, including registration for all three roles, profile updates,
-  doctors' numbers and courier dispatches.
-- Production build and lint passed.
-- 120 browser phone checks passed across all four forms at desktop (1440 px) and
-  mobile (390 px) widths, with no JavaScript errors.
+- 28 unit tests passed, including the accepted formats and malformed inputs.
+- 64 API tests passed, including registration for all three roles, profile updates, doctors' numbers
+  and courier dispatches.
+- The production build and lint passed.
+- 120 browser phone checks passed across all four forms at desktop (1440 px) and mobile (390 px)
+  widths, with no JavaScript errors.
