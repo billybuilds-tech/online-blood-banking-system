@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-19: Dependency updates
+
+- Fix all 22 Dependabot alerts, one of them critical. The frontend now uses Vite 8.3.8, React Router
+  7.18.7 and DOMPurify 3.5.1 (through jsPDF). The server uses Nodemailer 10.1.7 and
+  serialize-javascript 7.1.5, with body-parser 1.20.9, qs 6.16.2, semver 7.8.6 and ip-address 10.7.7
+  underneath. None of them moved to a new major version, and each release was at least two weeks old.
+
+Validation: lint, build and the 38 unit checks passed. All 72 API checks and the 10 browser security
+checks passed against a local MariaDB 10.4, and `npm audit` finds nothing in either package.
+
 ## 2026-12-08: Plainer documentation
 
 - Rewrote the README, this changelog and the security notes in plainer words. No code changed.
